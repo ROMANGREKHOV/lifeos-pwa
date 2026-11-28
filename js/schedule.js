@@ -42,17 +42,22 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
       : formatWeekRangeRu(weekStart);
 
     container.innerHTML = `
-      <div class="page-header">
-        <div class="page-title-group">
-          <h1>Расписание</h1>
-          <p class="page-subtitle">События, категории и повторяющиеся планы</p>
-        </div>
-        <div class="header-actions">
-          <div class="segmented-control" role="tablist" aria-label="Режим просмотра">
-            <button class="segmented-btn ${state.viewMode === 'day' ? 'active' : ''}" data-mode="day" type="button">День</button>
-            <button class="segmented-btn ${state.viewMode === 'week' ? 'active' : ''}" data-mode="week" type="button">Неделя</button>
+      <div class="hero-banner">
+        <img class="hero-banner-img" src="./assets/hero-schedule.jpg" alt="" />
+        <div class="hero-banner-overlay"></div>
+        <div class="hero-banner-content">
+          <div>
+            <div class="hero-kicker">01 / TIMELINE</div>
+            <h1 class="hero-title">Расписание</h1>
+            <p class="hero-sub">События, категории и повторяющиеся планы</p>
           </div>
-          <button class="btn btn-primary" id="btn-add-event" type="button">+ Событие</button>
+          <div class="hero-actions">
+            <div class="segmented-control" role="tablist" aria-label="Режим просмотра">
+              <button class="segmented-btn ${state.viewMode === 'day' ? 'active' : ''}" data-mode="day" type="button">День</button>
+              <button class="segmented-btn ${state.viewMode === 'week' ? 'active' : ''}" data-mode="week" type="button">Неделя</button>
+            </div>
+            <button class="btn btn-primary" id="btn-add-event" type="button">+ Событие</button>
+          </div>
         </div>
       </div>
 
@@ -97,7 +102,7 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
           const cat = CATEGORIES[ev.category] || CATEGORIES.work;
           const repeatText = ev.repeat && ev.repeat !== 'none' ? `🔁 ${REPEATS[ev.repeat]}` : '';
           return `
-            <article class="event-card" data-cat="${escapeHtml(ev.category || 'work')}">
+            <article class="event-card reveal-item" data-cat="${escapeHtml(ev.category || 'work')}">
               <div class="event-main">
                 <div class="event-time-box">${escapeHtml(ev.time || 'Весь день')}</div>
                 <div class="event-info">
@@ -128,7 +133,7 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
           const dayNum = Number(dateStr.split('-')[2]);
           const isToday = dateStr === today;
           return `
-            <div class="week-day-col ${isToday ? 'is-today' : ''}">
+            <div class="week-day-col reveal-item ${isToday ? 'is-today' : ''}">
               <div class="week-day-header">
                 <span>${escapeHtml(formatShortDayRu(dateStr))}</span>
                 <span class="week-day-num">${dayNum}</span>

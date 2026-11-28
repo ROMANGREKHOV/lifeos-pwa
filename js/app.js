@@ -20,7 +20,6 @@ const TAB_TITLES = {
 };
 
 let activeTab = 'schedule';
-let currentTheme = 'dark';
 
 // Modal helpers
 const modalBackdrop = document.getElementById('modal-backdrop');
@@ -59,29 +58,11 @@ function showToast(message, type = 'info') {
   }, 2600);
 }
 
-// Theme management
-function applyTheme(theme) {
-  currentTheme = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', currentTheme);
-
+// Dark-only studio theme
+function enforceDarkTheme() {
+  document.documentElement.setAttribute('data-theme', 'dark');
   const metaTheme = document.getElementById('meta-theme-color');
-  if (metaTheme) {
-    metaTheme.setAttribute('content', currentTheme === 'dark' ? '#0b0f19' : '#f3f6fb');
-  }
-
-  const icon = currentTheme === 'dark' ? '🌙' : '☀️';
-  const label = currentTheme === 'dark' ? 'Тёмная тема' : 'Светлая тема';
-
-  document.querySelectorAll('.theme-icon').forEach((el) => { el.textContent = icon; });
-  const textEl = document.querySelector('.theme-text');
-  if (textEl) textEl.textContent = label;
-}
-
-async function toggleTheme() {
-  const next = currentTheme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  await setSetting('theme', next);
-  if (activeTab === 'settings') renderSettings();
+  if (metaTheme) metaTheme.setAttribute('content', '#07070a');
 }
 
 // Modules
@@ -107,16 +88,7 @@ async function renderSettings() {
     </div>
 
     <div class="settings-grid">
-      <section class="card settings-card">
-        <h3>Оформление</h3>
-        <p class="settings-desc">Выберите удобную тему для работы днём и ночью.</p>
-        <div class="segmented-control">
-          <button class="segmented-btn ${currentTheme === 'dark' ? 'active' : ''}" id="set-theme-dark" type="button">🌙 Тёмная</button>
-          <button class="segmented-btn ${currentTheme === 'light' ? 'active' : ''}" id="set-theme-light" type="button">☀️ Светлая</button>
-        </div>
-      </section>
-
-      <section class="card settings-card">
+      <section class="card settings-card reveal-item">
         <h3>Резервное копирование (JSON)</h3>
         <p class="settings-desc">Все данные хранятся локально в IndexedDB. Экспортируйте JSON для переноса между Windows, macOS и iPhone.</p>
         <div class="backup-actions">
@@ -126,7 +98,7 @@ async function renderSettings() {
         </div>
       </section>
 
-      <section class="card settings-card">
+      <section class="card settings-card reveal-item">
         <h3>Дневные цели питания</h3>
         <p class="settings-desc">Используются для шкалы прогресса в трекере рациона.</p>
         <form id="goals-form">
@@ -154,25 +126,13 @@ async function renderSettings() {
         </form>
       </section>
 
-      <section class="card settings-card">
+      <section class="card settings-card reveal-item">
         <h3>Сброс данных</h3>
         <p class="settings-desc">Очистить локальную базу IndexedDB на этом устройстве.</p>
         <button class="btn btn-danger" id="btn-reset-all" type="button">🗑️ Очистить все данные</button>
       </section>
     </div>
   `;
-
-  container.querySelector('#set-theme-dark').addEventListener('click', async () => {
-    applyTheme('dark');
-    await setSetting('theme', 'dark');
-    renderSettings();
-  });
-
-  container.querySelector('#set-theme-light').addEventListener('click', async () => {
-    applyTheme('light');
-    await setSetting('theme', 'light');
-    renderSettings();
-  });
 
   container.querySelector('#goals-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -209,8 +169,7 @@ async function renderSettings() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       await importAllData(parsed);
-      const savedTheme = await getSetting('theme', currentTheme);
-      applyTheme(savedTheme);
+      enforceDarkTheme();
       showToast('Данные успешно импортированы!', 'success');
       renderSettings();
     } catch (err) {
@@ -224,7 +183,7 @@ async function renderSettings() {
     if (!confirm('Удалить все события, записи питания и задачи? Это действие нельзя отменить.')) return;
     await resetAllData();
     await setSetting('seeded', true);
-    await setSetting('theme', currentTheme);
+    await setSetting('theme', 'dark');
     showToast('Локальная база очищена');
     renderSettings();
   });
@@ -274,15 +233,11 @@ async function bootstrap() {
   await initDB();
   await seedInitialDataIfEmpty();
 
-  const savedTheme = await getSetting('theme', 'dark');
-  applyTheme(savedTheme);
+  enforceDarkTheme();
 
   document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
-
-  document.getElementById('sidebar-theme-toggle')?.addEventListener('click', toggleTheme);
-  document.getElementById('mobile-theme-toggle')?.addEventListener('click', toggleTheme);
 
   window.addEventListener('online', updateOnlineBadge);
   window.addEventListener('offline', updateOnlineBadge);

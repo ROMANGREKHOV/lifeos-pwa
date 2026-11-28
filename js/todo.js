@@ -37,30 +37,35 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
       });
 
     container.innerHTML = `
-      <div class="page-header">
-        <div class="page-title-group">
-          <h1>Задачи и достижения</h1>
-          <p class="page-subtitle">Приоритеты, подзадачи и статистика личного прогресса</p>
-        </div>
-        <div class="header-actions">
-          <button class="btn btn-primary" id="btn-add-task" type="button">+ Задача</button>
+      <div class="hero-banner">
+        <img class="hero-banner-img" src="./assets/hero-todo.jpg" alt="" />
+        <div class="hero-banner-overlay"></div>
+        <div class="hero-banner-content">
+          <div>
+            <div class="hero-kicker">03 / ACHIEVEMENTS</div>
+            <h1 class="hero-title">Задачи и достижения</h1>
+            <p class="hero-sub">Приоритеты, подзадачи и статистика личного прогресса</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btn-add-task" type="button">+ Задача</button>
+          </div>
         </div>
       </div>
 
       <div class="stats-grid">
-        <div class="stat-card">
+        <div class="stat-card reveal-item">
           <div class="stat-label">Сегодня</div>
           <div class="stat-value">${completedToday} <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary)">выполнено</span></div>
           <div class="progress-track" style="height:8px;">
             <div class="progress-fill" style="width:${todayPct}%"></div>
           </div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card reveal-item">
           <div class="stat-label">За неделю (7 дней)</div>
           <div class="stat-value">${completedWeek} <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary)">задач</span></div>
           <span class="badge" style="background:var(--success-soft);color:var(--success)">🏆 Продуктивность</span>
         </div>
-        <div class="stat-card">
+        <div class="stat-card reveal-item">
           <div class="stat-label">За месяц (30 дней)</div>
           <div class="stat-value">${completedMonth} <span style="font-size:0.9rem;font-weight:500;color:var(--text-secondary)">задач</span></div>
           <span class="badge" style="background:var(--accent-soft);color:var(--accent)">✨ Всего: ${state.tasks.filter((t) => t.completed).length}</span>
@@ -96,7 +101,7 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
     const isOverdue = !task.completed && task.dueDate && task.dueDate < today;
 
     return `
-      <article class="task-card ${task.completed ? 'completed' : ''}">
+      <article class="task-card reveal-item ${task.completed ? 'completed' : ''}">
         <div class="task-top">
           <div class="task-check-wrap">
             <button class="custom-checkbox ${task.completed ? 'checked' : ''}" data-toggle-task="${escapeHtml(task.id)}" type="button" aria-label="Отметить задачу">

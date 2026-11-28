@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifeos-pwa-v1';
+const CACHE_NAME = 'lifeos-pwa-v2';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -11,6 +11,9 @@ const ASSETS_TO_CACHE = [
   './js/schedule.js',
   './js/nutrition.js',
   './js/todo.js',
+  './assets/hero-schedule.jpg',
+  './assets/hero-nutrition.jpg',
+  './assets/hero-todo.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

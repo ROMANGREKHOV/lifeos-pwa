@@ -51,13 +51,18 @@ export function createNutritionModule({ openModal, closeModal, showToast }) {
     const diff = Math.abs(state.goals.calories - totals.calories);
 
     container.innerHTML = `
-      <div class="page-header">
-        <div class="page-title-group">
-          <h1>Рацион и калории</h1>
-          <p class="page-subtitle">Контроль БЖУ, веса порций и любимых продуктов</p>
-        </div>
-        <div class="header-actions">
-          <button class="btn btn-primary" id="btn-add-meal" type="button">+ Приём пищи</button>
+      <div class="hero-banner">
+        <img class="hero-banner-img" src="./assets/hero-nutrition.jpg" alt="" />
+        <div class="hero-banner-overlay"></div>
+        <div class="hero-banner-content">
+          <div>
+            <div class="hero-kicker">02 / NUTRITION</div>
+            <h1 class="hero-title">Рацион и калории</h1>
+            <p class="hero-sub">Контроль БЖУ, веса порций и любимых продуктов</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btn-add-meal" type="button">+ Приём пищи</button>
+          </div>
         </div>
       </div>
 
@@ -71,7 +76,7 @@ export function createNutritionModule({ openModal, closeModal, showToast }) {
       </div>
 
       <div class="nutrition-summary-grid">
-        <div class="card">
+        <div class="card reveal-item">
           <div class="calorie-hero-top">
             <div>
               <div class="calorie-big">${Math.round(totals.calories)} <span style="font-size:1rem;font-weight:600;color:var(--text-secondary)">ккал</span></div>
@@ -98,7 +103,7 @@ export function createNutritionModule({ openModal, closeModal, showToast }) {
           </div>
         </div>
 
-        <div class="card">
+        <div class="card reveal-item">
           <div class="meal-cat-header">
             <span class="meal-cat-title">⭐ Любимые продукты</span>
             <button class="btn btn-secondary btn-sm" id="btn-add-fav" type="button">+ В список</button>
@@ -124,7 +129,7 @@ export function createNutritionModule({ openModal, closeModal, showToast }) {
           const items = state.meals.filter((m) => m.category === cat.key);
           const catKcal = items.reduce((s, m) => s + (Number(m.calories) || 0), 0);
           return `
-            <section class="card">
+            <section class="card reveal-item">
               <div class="meal-cat-header">
                 <span class="meal-cat-title">${cat.icon} ${escapeHtml(cat.label)}</span>
                 <div style="display:flex;align-items:center;gap:8px;">
