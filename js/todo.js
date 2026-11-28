@@ -1,5 +1,6 @@
 import { deleteItem, getAll, putItem } from './db.js';
-import { escapeHtml, isTimestampInLastDays, toISODate, uid } from './utils.js';
+import { launchConfetti, playAdd, playClick, playSuccess } from './fx.js';
+import { addDays, escapeHtml, isTimestampInLastDays, toISODate, uid } from './utils.js';
 
 const PRIORITIES = {
   high: { label: 'Высокий', cls: 'prio-high' },
@@ -44,7 +45,7 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
           <div>
             <div class="hero-kicker">03 / ACHIEVEMENTS</div>
             <h1 class="hero-title">Задачи и достижения</h1>
-            <p class="hero-sub">Приоритеты, подзадачи и статистика личного прогресса</p>
+            <p class="hero-sub">Приоритеты, подзадачи и 90-дневная карта продуктивности</p>
           </div>
           <div class="hero-actions">
             <button class="btn btn-primary" id="btn-add-task" type="button">+ Задача</button>
@@ -72,6 +73,8 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
         </div>
       </div>
 
+      ${renderHeatmap(today)}
+
       <div class="task-filters">
         <div class="segmented-control">
           <button class="segmented-btn ${state.filter === 'all' ? 'active' : ''}" data-filter="all" type="button">Все (${state.tasks.length})</button>
@@ -94,6 +97,42 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
     bindEvents(container);
   }
 
+  function renderHeatmap(today) {
+    const countsByDay = {};
+    for (const t of state.tasks) {
+      if (!t.completed || !t.completedAt) continue;
+      const d = new Date(t.completedAt);
+      if (Number.isNaN(d.getTime())) continue;
+      const key = toISODate(d);
+      countsByDay[key] = (countsByDay[key] || 0) + 1;
+    }
+
+    const days = Array.from({ length: 90 }, (_, i) => addDays(today, -(89 - i)));
+    const cellsHtml = days.map((dateStr) => {
+      const count = countsByDay[dateStr] || 0;
+      const level = count === 0 ? '' : count === 1 ? 'lvl-1' : count === 2 ? 'lvl-2' : count <= 4 ? 'lvl-3' : 'lvl-4';
+      return `<div class="heat-cell ${level}" title="${escapeHtml(dateStr)}: ${count} выполнено"></div>`;
+    }).join('');
+
+    return `
+      <section class="card heatmap-card reveal-item">
+        <div class="heatmap-header">
+          <span style="font-weight:750;font-size:0.95rem;">🔥 Активность за 90 дней</span>
+          <div class="heatmap-legend">
+            <span>Меньше</span>
+            <span class="heat-cell"></span>
+            <span class="heat-cell lvl-1"></span>
+            <span class="heat-cell lvl-2"></span>
+            <span class="heat-cell lvl-3"></span>
+            <span class="heat-cell lvl-4"></span>
+            <span>Больше</span>
+          </div>
+        </div>
+        <div class="heatmap-grid">${cellsHtml}</div>
+      </section>
+    `;
+  }
+
   function renderTaskCard(task, today) {
     const prio = PRIORITIES[task.priority] || PRIORITIES.medium;
     const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
@@ -111,8 +150,8 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
               <div class="task-title">${escapeHtml(task.title)}</div>
               <div class="task-badges">
                 <span class="badge ${prio.cls}">${escapeHtml(prio.label)}</span>
-                ${task.dueDate ? `<span class="badge" style="background:${isOverdue ? 'var(--danger-soft)' : 'var(--bg-surface-2)'};color:${isOverdue ? 'var(--danger)' : 'var(--text-secondary)'}">📅 ${escapeHtml(task.dueDate)}</span>` : ''}
-                ${subtasks.length ? `<span class="badge" style="background:var(--bg-surface-2);color:var(--text-secondary)">Подзадачи: ${doneSub}/${subtasks.length}</span>` : ''}
+                ${task.dueDate ? `<span class="badge" style="background:${isOverdue ? 'var(--danger-soft)' : 'rgba(56,189,248,0.08)'};color:${isOverdue ? 'var(--danger)' : 'var(--text-secondary)'}">📅 ${escapeHtml(task.dueDate)}</span>` : ''}
+                ${subtasks.length ? `<span class="badge" style="background:rgba(56,189,248,0.08);color:var(--text-secondary)">Подзадачи: ${doneSub}/${subtasks.length}</span>` : ''}
               </div>
             </div>
           </div>
@@ -235,6 +274,7 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
         subtasks: cleanedSubs
       });
 
+      playAdd();
       closeModal();
       showToast(isEdit ? 'Задача обновлена' : 'Задача добавлена', 'success');
       render(document.getElementById('view-todo'));
@@ -244,12 +284,16 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
   function bindEvents(container) {
     container.querySelectorAll('[data-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        playClick();
         state.filter = btn.dataset.filter;
         render(container);
       });
     });
 
-    container.querySelector('#btn-add-task')?.addEventListener('click', () => openTaskModal());
+    container.querySelector('#btn-add-task')?.addEventListener('click', () => {
+      playClick();
+      openTaskModal();
+    });
 
     container.querySelectorAll('[data-toggle-task]').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -261,13 +305,20 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
           completed,
           completedAt: completed ? new Date().toISOString() : null
         });
-        if (completed) showToast('Отлично! Задача выполнена 🎉', 'success');
+        if (completed) {
+          playSuccess();
+          launchConfetti();
+          showToast('Отлично! Задача выполнена 🎉', 'success');
+        } else {
+          playClick();
+        }
         render(container);
       });
     });
 
     container.querySelectorAll('[data-toggle-sub]').forEach((row) => {
       row.addEventListener('click', async () => {
+        playClick();
         const [taskId, subId] = row.dataset.toggleSub.split('::');
         const task = state.tasks.find((t) => t.id === taskId);
         if (!task) return;
@@ -288,6 +339,7 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
 
     container.querySelectorAll('[data-del-task]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        playClick();
         await deleteItem('tasks', btn.dataset.delTask);
         showToast('Задача удалена');
         render(container);

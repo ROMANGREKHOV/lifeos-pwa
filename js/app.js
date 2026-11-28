@@ -7,7 +7,9 @@ import {
   seedInitialDataIfEmpty,
   setSetting
 } from './db.js';
+import { isSoundEnabled, playClick, setSoundEnabled } from './fx.js';
 import { createNutritionModule } from './nutrition.js';
+import { initQuickBar } from './quickbar.js';
 import { createScheduleModule } from './schedule.js';
 import { createTodoModule } from './todo.js';
 import { toISODate } from './utils.js';
@@ -58,11 +60,11 @@ function showToast(message, type = 'info') {
   }, 2600);
 }
 
-// Dark-only studio theme
+// Dark-only navy studio theme
 function enforceDarkTheme() {
   document.documentElement.setAttribute('data-theme', 'dark');
   const metaTheme = document.getElementById('meta-theme-color');
-  if (metaTheme) metaTheme.setAttribute('content', '#07070a');
+  if (metaTheme) metaTheme.setAttribute('content', '#050914');
 }
 
 // Modules
@@ -79,11 +81,13 @@ async function renderSettings() {
     getSetting('carbsGoal', 230)
   ]);
 
+  const soundOn = isSoundEnabled();
+
   container.innerHTML = `
     <div class="page-header">
       <div class="page-title-group">
         <h1>Настройки и резервные копии</h1>
-        <p class="page-subtitle">Оформление, дневные нормы БЖУ и перенос данных в JSON</p>
+        <p class="page-subtitle">Звуковые эффекты, дневные нормы БЖУ и перенос данных в JSON</p>
       </div>
     </div>
 
@@ -95,6 +99,15 @@ async function renderSettings() {
           <button class="btn btn-primary" id="btn-export-json" type="button">⬇️ Экспорт в JSON</button>
           <button class="btn btn-secondary" id="btn-import-json" type="button">⬆️ Импорт из JSON</button>
           <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+        </div>
+      </section>
+
+      <section class="card settings-card reveal-item">
+        <h3>Звук и микро-эффекты</h3>
+        <p class="settings-desc">Мягкие синтезированные звуки клика и выполнения задач (Web Audio API).</p>
+        <div class="segmented-control">
+          <button class="segmented-btn ${soundOn ? 'active' : ''}" id="set-sound-on" type="button">🔊 Включены</button>
+          <button class="segmented-btn ${!soundOn ? 'active' : ''}" id="set-sound-off" type="button">🔇 Без звука</button>
         </div>
       </section>
 
@@ -134,6 +147,19 @@ async function renderSettings() {
     </div>
   `;
 
+  container.querySelector('#set-sound-on').addEventListener('click', async () => {
+    setSoundEnabled(true);
+    playClick();
+    await setSetting('soundEnabled', true);
+    renderSettings();
+  });
+
+  container.querySelector('#set-sound-off').addEventListener('click', async () => {
+    setSoundEnabled(false);
+    await setSetting('soundEnabled', false);
+    renderSettings();
+  });
+
   container.querySelector('#goals-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     await Promise.all([
@@ -170,6 +196,8 @@ async function renderSettings() {
       const parsed = JSON.parse(text);
       await importAllData(parsed);
       enforceDarkTheme();
+      const soundPref = await getSetting('soundEnabled', true);
+      setSoundEnabled(soundPref);
       showToast('Данные успешно импортированы!', 'success');
       renderSettings();
     } catch (err) {
@@ -234,9 +262,25 @@ async function bootstrap() {
   await seedInitialDataIfEmpty();
 
   enforceDarkTheme();
+  const soundPref = await getSetting('soundEnabled', true);
+  setSoundEnabled(soundPref);
+
+  const quickBar = initQuickBar({
+    showToast,
+    onCreated: async (kind) => {
+      if (kind === 'event') await switchTab('schedule');
+      else if (kind === 'task') await switchTab('todo');
+    }
+  });
+
+  document.getElementById('sidebar-quick-btn')?.addEventListener('click', () => quickBar?.open());
+  document.getElementById('mobile-quick-btn')?.addEventListener('click', () => quickBar?.open());
 
   document.querySelectorAll('[data-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      playClick();
+      switchTab(btn.dataset.tab);
+    });
   });
 
   window.addEventListener('online', updateOnlineBadge);

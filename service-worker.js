@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifeos-pwa-v2';
+const CACHE_NAME = 'lifeos-pwa-v3';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -7,6 +7,8 @@ const ASSETS_TO_CACHE = [
   './css/styles.css',
   './js/app.js',
   './js/db.js',
+  './js/fx.js',
+  './js/quickbar.js',
   './js/utils.js',
   './js/schedule.js',
   './js/nutrition.js',
