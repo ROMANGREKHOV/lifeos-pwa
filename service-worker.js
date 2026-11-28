@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifeos-pwa-v3';
+const CACHE_NAME = 'lifeos-pwa-v4';
 
 const ASSETS_TO_CACHE = [
   './',

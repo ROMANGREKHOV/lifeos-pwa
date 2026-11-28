@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0a1628"/>
-      <stop offset="55%" stop-color="#0f2547"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+      <stop offset="0%" stop-color="#060407"/>
+      <stop offset="60%" stop-color="#170914"/>
+      <stop offset="100%" stop-color="#3b0d26"/>
     </linearGradient>
     <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#818cf8"/>
+      <stop offset="0%" stop-color="#be185d"/>
+      <stop offset="100%" stop-color="#f472b6"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="118" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="146" fill="none" stroke="url(#ring)" stroke-width="24" opacity="0.9"/>
-  <path d="M256 154 L256 256 L326 296" fill="none" stroke="#f0f9ff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="256" r="18" fill="#38bdf8"/>
+  <circle cx="256" cy="256" r="146" fill="none" stroke="url(#ring)" stroke-width="24" opacity="0.95"/>
+  <path d="M256 154 L256 256 L326 296" fill="none" stroke="#fdf2f8" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="18" fill="#ec4899"/>
 </svg>

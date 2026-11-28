@@ -86,10 +86,10 @@ export function initQuickBar({ onCreated, showToast }) {
     }
 
     if (parsed.kind === 'event') {
-      preview.innerHTML = `<span class="badge" style="background:rgba(56,189,248,0.18);color:#38bdf8">📅 Событие сегодня в ${escapeHtml(parsed.data.time)} (${parsed.data.duration} мин): <strong>${escapeHtml(parsed.data.title)}</strong></span>`;
+      preview.innerHTML = `<span class="badge" style="background:rgba(244,114,182,0.18);color:#f472b6">📅 Событие сегодня в ${escapeHtml(parsed.data.time)} (${parsed.data.duration} мин): <strong>${escapeHtml(parsed.data.title)}</strong></span>`;
     } else {
       const prioLabel = parsed.data.priority === 'high' ? 'Высокий' : parsed.data.priority === 'low' ? 'Низкий' : 'Средний';
-      preview.innerHTML = `<span class="badge" style="background:rgba(99,102,241,0.18);color:#818cf8">✅ Задача (${prioLabel}): <strong>${escapeHtml(parsed.data.title)}</strong></span>`;
+      preview.innerHTML = `<span class="badge" style="background:rgba(219,39,119,0.2);color:#f9a8d4">✅ Задача (${prioLabel}): <strong>${escapeHtml(parsed.data.title)}</strong></span>`;
     }
   }
 

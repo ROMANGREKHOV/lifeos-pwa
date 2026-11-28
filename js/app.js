@@ -64,7 +64,7 @@ function showToast(message, type = 'info') {
 function enforceDarkTheme() {
   document.documentElement.setAttribute('data-theme', 'dark');
   const metaTheme = document.getElementById('meta-theme-color');
-  if (metaTheme) metaTheme.setAttribute('content', '#050914');
+  if (metaTheme) metaTheme.setAttribute('content', '#060407');
 }
 
 // Modules

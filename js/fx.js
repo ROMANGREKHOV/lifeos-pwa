@@ -92,7 +92,7 @@ export function launchConfetti() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const colors = ['#38bdf8', '#60a5fa', '#818cf8', '#2dd4bf', '#f8fafc'];
+  const colors = ['#f472b6', '#ec4899', '#be185d', '#fbbf24', '#fdf2f8'];
   const particles = Array.from({ length: 56 }, () => ({
     x: canvas.width * (0.35 + Math.random() * 0.3),
     y: canvas.height * 0.55,

@@ -13,9 +13,9 @@ import {
 } from './utils.js';
 
 const CATEGORIES = {
-  work: { label: 'Работа', color: '#3b82f6' },
-  personal: { label: 'Личное', color: '#2dd4bf' },
-  health: { label: 'Здоровье', color: '#38bdf8' },
+  work: { label: 'Работа', color: '#ec4899' },
+  personal: { label: 'Личное', color: '#34d399' },
+  health: { label: 'Здоровье', color: '#f472b6' },
   study: { label: 'Учёба', color: '#fbbf24' }
 };
 
@@ -109,17 +109,14 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
 
       return `
         <article class="timeline-event-block" data-cat="${escapeHtml(ev.category || 'work')}" style="top:${topPx}px;height:${duration}px;">
-          <div style="min-width:0;flex:1;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="color:var(--accent);font-size:0.84rem;">${escapeHtml(ev.time || '09:00')}</strong>
-              <span style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ev.title)}</span>
-              <span class="badge" style="background:${cat.color}22;color:${cat.color};padding:2px 8px;font-size:0.68rem;">${escapeHtml(cat.label)}</span>
-              ${repeatText ? `<span style="font-size:0.72rem;color:var(--text-secondary)">${escapeHtml(repeatText)}</span>` : ''}
-            </div>
+          <div class="timeline-event-main">
+            <span class="timeline-event-time">${escapeHtml(ev.time || '09:00')}</span>
+            <span class="timeline-event-title">${escapeHtml(ev.title)}</span>
+            ${repeatText ? `<span style="font-size:0.72rem;color:var(--text-secondary);flex-shrink:0;">${escapeHtml(repeatText)}</span>` : ''}
           </div>
           <div class="event-actions">
-            <button class="icon-btn" style="width:30px;height:30px;font-size:0.8rem;" data-edit-event="${escapeHtml(ev.id)}" type="button" aria-label="Редактировать">✏️</button>
-            <button class="icon-btn" style="width:30px;height:30px;font-size:0.8rem;" data-del-event="${escapeHtml(ev.id)}" type="button" aria-label="Удалить">🗑️</button>
+            <button class="icon-btn" style="width:28px;height:28px;font-size:0.76rem;" data-edit-event="${escapeHtml(ev.id)}" type="button" aria-label="Редактировать">✏️</button>
+            <button class="icon-btn" style="width:28px;height:28px;font-size:0.76rem;" data-del-event="${escapeHtml(ev.id)}" type="button" aria-label="Удалить">🗑️</button>
           </div>
         </article>
       `;
