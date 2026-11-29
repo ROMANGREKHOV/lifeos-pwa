@@ -11,6 +11,7 @@ import { isSoundEnabled, playClick, setSoundEnabled } from './fx.js';
 import { createNutritionModule } from './nutrition.js';
 import { initQuickBar } from './quickbar.js';
 import { createScheduleModule } from './schedule.js';
+import { createTimerModule } from './timer.js';
 import { createTodoModule } from './todo.js';
 import { toISODate } from './utils.js';
 
@@ -18,6 +19,7 @@ const TAB_TITLES = {
   schedule: 'Расписание',
   nutrition: 'Питание и БЖУ',
   todo: 'Задачи и цели',
+  timer: 'Таймер',
   settings: 'Настройки'
 };
 
@@ -71,6 +73,7 @@ function enforceDarkTheme() {
 const scheduleModule = createScheduleModule({ openModal, closeModal, showToast });
 const nutritionModule = createNutritionModule({ openModal, closeModal, showToast });
 const todoModule = createTodoModule({ openModal, closeModal, showToast });
+const timerModule = createTimerModule({ showToast });
 
 async function renderSettings() {
   const container = document.getElementById('view-settings');
@@ -220,6 +223,9 @@ async function renderSettings() {
 async function switchTab(tab) {
   if (!TAB_TITLES[tab]) return;
   activeTab = tab;
+  if (tab !== 'timer') {
+    document.body.classList.remove('timer-zen-active');
+  }
 
   document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === tab);
@@ -236,6 +242,7 @@ async function switchTab(tab) {
   if (tab === 'schedule') await scheduleModule.render(targetView);
   else if (tab === 'nutrition') await nutritionModule.render(targetView);
   else if (tab === 'todo') await todoModule.render(targetView);
+  else if (tab === 'timer') await timerModule.render(targetView);
   else if (tab === 'settings') await renderSettings();
 }
 
