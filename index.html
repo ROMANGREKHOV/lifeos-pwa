@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060407" id="meta-theme-color" />
-  <meta name="description" content="LifeOS — личное оффлайн PWA-приложение: расписание, трекер питания и БЖУ, задачи и достижения." />
+  <meta name="description" content="LifeOS — личное оффлайн PWA-приложение: расписание, трекер питания и БЖУ, задачи, таймер тренировок и фокус-режим." />
 
   <!-- iOS Safari PWA meta tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -85,6 +85,20 @@
           <span class="nav-index">03</span>
         </button>
 
+        <button class="nav-item" data-tab="timer" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 1.5"></path>
+              <path d="M9 2h6"></path>
+              <path d="M12 2v3"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Таймер</span>
+          <span class="timer-sidebar-pill" id="sidebar-timer-pill" hidden></span>
+          <span class="nav-index">04</span>
+        </button>
+
         <button class="nav-item" data-tab="settings" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -93,7 +107,7 @@
             </svg>
           </span>
           <span class="nav-label">Настройки</span>
-          <span class="nav-index">04</span>
+          <span class="nav-index">05</span>
         </button>
       </nav>
 
@@ -126,6 +140,7 @@
         <section id="view-schedule" class="view active" aria-label="Расписание"></section>
         <section id="view-nutrition" class="view" aria-label="Трекер рациона и калорий"></section>
         <section id="view-todo" class="view" aria-label="Задачи и достижения"></section>
+        <section id="view-timer" class="view" aria-label="Таймер и фокус"></section>
         <section id="view-settings" class="view" aria-label="Настройки"></section>
       </div>
     </main>
@@ -156,6 +171,16 @@
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
         </svg>
         <span>Задачи</span>
+      </button>
+
+      <button class="bottom-nav-item" data-tab="timer" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path d="M12 9v4l2.5 1.5"></path>
+          <path d="M9 2h6"></path>
+          <path d="M12 2v3"></path>
+        </svg>
+        <span>Таймер</span>
       </button>
 
       <button class="bottom-nav-item" data-tab="settings" type="button">
