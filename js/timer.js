@@ -717,10 +717,11 @@ export function createTimerModule({ showToast }) {
 
     container.innerHTML = `
       <div class="hero-banner hero-banner--timer">
+        <img class="hero-banner-img" src="./assets/hero-timer.jpg" alt="" />
         <div class="hero-banner-overlay"></div>
         <div class="hero-banner-content">
           <div>
-            <div class="hero-kicker">04 / FOCUS & INTERVALS</div>
+            <div class="hero-kicker">03 / FOCUS & INTERVALS</div>
             <h1 class="hero-title">Таймер</h1>
             <p class="hero-sub">Непрерывные интервалы для зала и глубокий фокус без сбивания мыслей</p>
           </div>

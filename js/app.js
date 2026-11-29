@@ -7,8 +7,8 @@ import {
   seedInitialDataIfEmpty,
   setSetting
 } from './db.js';
+import { createDictionaryModule } from './dictionary.js';
 import { isSoundEnabled, playClick, setSoundEnabled } from './fx.js';
-import { createNutritionModule } from './nutrition.js';
 import { initQuickBar } from './quickbar.js';
 import { createScheduleModule } from './schedule.js';
 import { createTimerModule } from './timer.js';
@@ -17,13 +17,21 @@ import { toISODate } from './utils.js';
 
 const TAB_TITLES = {
   schedule: 'Расписание',
-  nutrition: 'Питание и БЖУ',
   todo: 'Задачи и цели',
   timer: 'Таймер',
+  dictionary: 'Словарь',
   settings: 'Настройки'
 };
 
+const ACCENT_THEMES = {
+  pink: { label: 'Розовая', subtitle: 'SAKURA NOIR', dot: '#f472b6', bg: '#060407' },
+  blue: { label: 'Синяя', subtitle: 'MIDNIGHT COBALT', dot: '#60a5fa', bg: '#04060c' },
+  green: { label: 'Зелёная', subtitle: 'EMERALD NOIR', dot: '#34d399', bg: '#040907' },
+  red: { label: 'Красная', subtitle: 'CRIMSON NOIR', dot: '#f87171', bg: '#090405' }
+};
+
 let activeTab = 'schedule';
+let currentAccentTheme = 'pink';
 
 // Modal helpers
 const modalBackdrop = document.getElementById('modal-backdrop');
@@ -62,52 +70,72 @@ function showToast(message, type = 'info') {
   }, 2600);
 }
 
-// Dark-only navy studio theme
-function enforceDarkTheme() {
+// Dark-only theme with selectable accent color
+function applyDarkAccentTheme(accentKey = 'pink') {
+  const safeKey = ACCENT_THEMES[accentKey] ? accentKey : 'pink';
+  const cfg = ACCENT_THEMES[safeKey];
+  currentAccentTheme = safeKey;
+
   document.documentElement.setAttribute('data-theme', 'dark');
+  document.documentElement.setAttribute('data-accent', safeKey);
+  try {
+    localStorage.setItem('lifeos-accent-theme', safeKey);
+  } catch {}
+
   const metaTheme = document.getElementById('meta-theme-color');
-  if (metaTheme) metaTheme.setAttribute('content', '#060407');
+  if (metaTheme) metaTheme.setAttribute('content', cfg.bg);
+
+  const brandSub = document.querySelector('.brand-sub');
+  if (brandSub) brandSub.textContent = cfg.subtitle;
 }
 
 // Modules
 const scheduleModule = createScheduleModule({ openModal, closeModal, showToast });
-const nutritionModule = createNutritionModule({ openModal, closeModal, showToast });
 const todoModule = createTodoModule({ openModal, closeModal, showToast });
 const timerModule = createTimerModule({ showToast });
+const dictionaryModule = createDictionaryModule({ showToast });
 
 async function renderSettings() {
   const container = document.getElementById('view-settings');
-  const [calorieGoal, proteinGoal, fatGoal, carbsGoal] = await Promise.all([
-    getSetting('calorieGoal', 2100),
-    getSetting('proteinGoal', 130),
-    getSetting('fatGoal', 70),
-    getSetting('carbsGoal', 230)
-  ]);
+  const savedAccent = await getSetting('accentTheme', currentAccentTheme);
+  applyDarkAccentTheme(savedAccent);
 
   const soundOn = isSoundEnabled();
 
   container.innerHTML = `
-    <div class="page-header">
-      <div class="page-title-group">
-        <h1>Настройки и резервные копии</h1>
-        <p class="page-subtitle">Звуковые эффекты, дневные нормы БЖУ и перенос данных в JSON</p>
+    <div class="hero-banner">
+      <img class="hero-banner-img" src="./assets/hero-settings.jpg" alt="" />
+      <div class="hero-banner-overlay"></div>
+      <div class="hero-banner-content">
+        <div>
+          <div class="hero-kicker">05 / SYSTEM</div>
+          <h1 class="hero-title">Настройки</h1>
+          <p class="hero-sub">Тёмные цветовые темы, звуковые эффекты и перенос данных в JSON</p>
+        </div>
       </div>
     </div>
 
     <div class="settings-grid">
       <section class="card settings-card reveal-item">
-        <h3>Резервное копирование (JSON)</h3>
-        <p class="settings-desc">Все данные хранятся локально в IndexedDB. Экспортируйте JSON для переноса между Windows, macOS и iPhone.</p>
-        <div class="backup-actions">
-          <button class="btn btn-primary" id="btn-export-json" type="button">⬇️ Экспорт в JSON</button>
-          <button class="btn btn-secondary" id="btn-import-json" type="button">⬆️ Импорт из JSON</button>
-          <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+        <h3>Цветовая тема (тёмная)</h3>
+        <p class="settings-desc">Выбери акцентный цвет интерфейса — фон всегда остаётся глубоким тёмным.</p>
+        <div class="theme-palette-grid">
+          ${Object.entries(ACCENT_THEMES).map(([key, item]) => `
+            <button
+              class="theme-swatch-btn ${currentAccentTheme === key ? 'active' : ''}"
+              data-accent-choice="${key}"
+              type="button"
+            >
+              <span class="theme-swatch-dot" style="background:${item.dot};box-shadow:0 0 12px ${item.dot};"></span>
+              <span class="theme-swatch-label">${item.label}</span>
+            </button>
+          `).join('')}
         </div>
       </section>
 
       <section class="card settings-card reveal-item">
         <h3>Звук и микро-эффекты</h3>
-        <p class="settings-desc">Мягкие синтезированные звуки клика и выполнения задач (Web Audio API).</p>
+        <p class="settings-desc">Мягкие синтезированные звуки клика, таймера и выполнения задач (Web Audio API).</p>
         <div class="segmented-control">
           <button class="segmented-btn ${soundOn ? 'active' : ''}" id="set-sound-on" type="button">🔊 Включены</button>
           <button class="segmented-btn ${!soundOn ? 'active' : ''}" id="set-sound-off" type="button">🔇 Без звука</button>
@@ -115,31 +143,13 @@ async function renderSettings() {
       </section>
 
       <section class="card settings-card reveal-item">
-        <h3>Дневные цели питания</h3>
-        <p class="settings-desc">Используются для шкалы прогресса в трекере рациона.</p>
-        <form id="goals-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="goal-cal">Калории (ккал)</label>
-              <input class="form-control" id="goal-cal" type="number" min="800" required value="${calorieGoal}" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="goal-p">Белки (г)</label>
-              <input class="form-control" id="goal-p" type="number" min="10" required value="${proteinGoal}" />
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="goal-f">Жиры (г)</label>
-              <input class="form-control" id="goal-f" type="number" min="10" required value="${fatGoal}" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="goal-c">Углеводы (г)</label>
-              <input class="form-control" id="goal-c" type="number" min="10" required value="${carbsGoal}" />
-            </div>
-          </div>
-          <button class="btn btn-primary btn-sm" type="submit">Сохранить цели</button>
-        </form>
+        <h3>Резервное копирование (JSON)</h3>
+        <p class="settings-desc">Все данные (расписание, задачи, таймер и словарь) хранятся локально в IndexedDB. Экспортируйте JSON для переноса между устройствами.</p>
+        <div class="backup-actions">
+          <button class="btn btn-primary" id="btn-export-json" type="button">⬇️ Экспорт в JSON</button>
+          <button class="btn btn-secondary" id="btn-import-json" type="button">⬆️ Импорт из JSON</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+        </div>
       </section>
 
       <section class="card settings-card reveal-item">
@@ -149,6 +159,17 @@ async function renderSettings() {
       </section>
     </div>
   `;
+
+  container.querySelectorAll('[data-accent-choice]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextAccent = btn.dataset.accentChoice;
+      applyDarkAccentTheme(nextAccent);
+      playClick();
+      await setSetting('accentTheme', nextAccent);
+      showToast(`Тема «${ACCENT_THEMES[nextAccent]?.label || nextAccent}» включена`, 'success');
+      renderSettings();
+    });
+  });
 
   container.querySelector('#set-sound-on').addEventListener('click', async () => {
     setSoundEnabled(true);
@@ -161,17 +182,6 @@ async function renderSettings() {
     setSoundEnabled(false);
     await setSetting('soundEnabled', false);
     renderSettings();
-  });
-
-  container.querySelector('#goals-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await Promise.all([
-      setSetting('calorieGoal', Number(document.getElementById('goal-cal').value) || 2100),
-      setSetting('proteinGoal', Number(document.getElementById('goal-p').value) || 130),
-      setSetting('fatGoal', Number(document.getElementById('goal-f').value) || 70),
-      setSetting('carbsGoal', Number(document.getElementById('goal-c').value) || 230)
-    ]);
-    showToast('Цели питания сохранены', 'success');
   });
 
   container.querySelector('#btn-export-json').addEventListener('click', async () => {
@@ -198,8 +208,11 @@ async function renderSettings() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       await importAllData(parsed);
-      enforceDarkTheme();
-      const soundPref = await getSetting('soundEnabled', true);
+      const [accentPref, soundPref] = await Promise.all([
+        getSetting('accentTheme', 'pink'),
+        getSetting('soundEnabled', true)
+      ]);
+      applyDarkAccentTheme(accentPref);
       setSoundEnabled(soundPref);
       showToast('Данные успешно импортированы!', 'success');
       renderSettings();
@@ -211,10 +224,11 @@ async function renderSettings() {
   });
 
   container.querySelector('#btn-reset-all').addEventListener('click', async () => {
-    if (!confirm('Удалить все события, записи питания и задачи? Это действие нельзя отменить.')) return;
+    if (!confirm('Удалить все события, задачи и словарь? Это действие нельзя отменить.')) return;
     await resetAllData();
     await setSetting('seeded', true);
     await setSetting('theme', 'dark');
+    await setSetting('accentTheme', currentAccentTheme);
     showToast('Локальная база очищена');
     renderSettings();
   });
@@ -240,9 +254,9 @@ async function switchTab(tab) {
 
   const targetView = document.getElementById(`view-${tab}`);
   if (tab === 'schedule') await scheduleModule.render(targetView);
-  else if (tab === 'nutrition') await nutritionModule.render(targetView);
   else if (tab === 'todo') await todoModule.render(targetView);
   else if (tab === 'timer') await timerModule.render(targetView);
+  else if (tab === 'dictionary') await dictionaryModule.render(targetView);
   else if (tab === 'settings') await renderSettings();
 }
 
@@ -268,8 +282,11 @@ async function bootstrap() {
   await initDB();
   await seedInitialDataIfEmpty();
 
-  enforceDarkTheme();
-  const soundPref = await getSetting('soundEnabled', true);
+  const [accentPref, soundPref] = await Promise.all([
+    getSetting('accentTheme', 'pink'),
+    getSetting('soundEnabled', true)
+  ]);
+  applyDarkAccentTheme(accentPref);
   setSoundEnabled(soundPref);
 
   const quickBar = initQuickBar({

@@ -43,7 +43,7 @@ export function createTodoModule({ openModal, closeModal, showToast }) {
         <div class="hero-banner-overlay"></div>
         <div class="hero-banner-content">
           <div>
-            <div class="hero-kicker">03 / ACHIEVEMENTS</div>
+            <div class="hero-kicker">02 / ACHIEVEMENTS</div>
             <h1 class="hero-title">Задачи и достижения</h1>
             <p class="hero-sub">Приоритеты, подзадачи и 90-дневная карта продуктивности</p>
           </div>

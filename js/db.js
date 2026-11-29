@@ -1,8 +1,8 @@
 import { toISODate, uid } from './utils.js';
 
 const DB_NAME = 'lifeos-pwa-db';
-const DB_VERSION = 1;
-const STORES = ['events', 'meals', 'favorites', 'tasks', 'settings'];
+const DB_VERSION = 2;
+const STORES = ['events', 'tasks', 'vocab', 'settings'];
 
 let dbInstance = null;
 
@@ -26,6 +26,9 @@ export function initDB() {
       }
       if (!db.objectStoreNames.contains('tasks')) {
         db.createObjectStore('tasks', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('vocab')) {
+        db.createObjectStore('vocab', { keyPath: 'id' });
       }
       if (!db.objectStoreNames.contains('settings')) {
         db.createObjectStore('settings', { keyPath: 'key' });
@@ -126,10 +129,6 @@ export async function seedInitialDataIfEmpty() {
   const today = toISODate();
 
   await putItem('settings', { key: 'theme', value: 'dark' });
-  await putItem('settings', { key: 'calorieGoal', value: 2100 });
-  await putItem('settings', { key: 'proteinGoal', value: 130 });
-  await putItem('settings', { key: 'fatGoal', value: 70 });
-  await putItem('settings', { key: 'carbsGoal', value: 230 });
   await putItem('settings', { key: 'seeded', value: true });
 
   await putItem('events', {
@@ -148,38 +147,6 @@ export async function seedInitialDataIfEmpty() {
     time: '10:00',
     category: 'work',
     repeat: 'none'
-  });
-
-  await putItem('favorites', {
-    id: uid(),
-    name: 'Овсянка с ягодами',
-    weight: 250,
-    calories: 320,
-    protein: 11,
-    fat: 7,
-    carbs: 54
-  });
-
-  await putItem('favorites', {
-    id: uid(),
-    name: 'Куриная грудка с рисом',
-    weight: 300,
-    calories: 440,
-    protein: 42,
-    fat: 8,
-    carbs: 48
-  });
-
-  await putItem('meals', {
-    id: uid(),
-    date: today,
-    category: 'breakfast',
-    name: 'Овсянка с ягодами',
-    weight: 250,
-    calories: 320,
-    protein: 11,
-    fat: 7,
-    carbs: 54
   });
 
   await putItem('tasks', {

@@ -37,6 +37,7 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
   };
 
   let nowTimer = null;
+  let lastSlideDir = null; // 'next' | 'prev' | null
 
   async function render(container) {
     state.events = await getAll('events');
@@ -47,6 +48,13 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
       ? formatDateRu(state.selectedDate)
       : formatWeekRangeRu(weekStart);
 
+    const animClass = lastSlideDir === 'next'
+      ? 'sched-slide-next'
+      : lastSlideDir === 'prev'
+        ? 'sched-slide-prev'
+        : '';
+    lastSlideDir = null;
+
     container.innerHTML = `
       <div class="hero-banner">
         <img class="hero-banner-img" src="./assets/hero-schedule.jpg" alt="" />
@@ -55,7 +63,7 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
           <div>
             <div class="hero-kicker">01 / TIMELINE</div>
             <h1 class="hero-title">Расписание</h1>
-            <p class="hero-sub">Часовая шкала, живая линия времени и повторяющиеся планы</p>
+            <p class="hero-sub">Часовая шкала, живая линия времени и свайпы по дням и неделям</p>
           </div>
           <div class="hero-actions">
             <div class="segmented-control" role="tablist" aria-label="Режим просмотра">
@@ -73,10 +81,13 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
           <span class="current-date-label">${escapeHtml(dateLabel)}</span>
           <button class="icon-btn" id="sched-next" type="button" aria-label="Вперёд">▶</button>
         </div>
-        <button class="btn btn-secondary btn-sm" id="sched-today" type="button">Сегодня</button>
+        <div class="sched-nav-right">
+          <span class="sched-swipe-hint">← свайп →</span>
+          <button class="btn btn-secondary btn-sm" id="sched-today" type="button">Сегодня</button>
+        </div>
       </div>
 
-      <div id="schedule-content">
+      <div id="schedule-content" class="sched-swipe-area ${animClass}">
         ${state.viewMode === 'day' ? renderDayTimeline(state.selectedDate, today) : renderWeekView(weekStart, today)}
       </div>
     `;
@@ -284,6 +295,91 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
     });
   }
 
+  function shiftSchedule(container, stepDirection) {
+    const delta = (state.viewMode === 'day' ? 1 : 7) * stepDirection;
+    lastSlideDir = stepDirection > 0 ? 'next' : 'prev';
+    state.selectedDate = addDays(state.selectedDate, delta);
+    playClick();
+    render(container);
+  }
+
+  function bindSwipeNavigation(container) {
+    const swipeArea = container.querySelector('#schedule-content');
+    if (!swipeArea) return;
+
+    // 1. Mobile & touchscreen finger swipe
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchDx = 0;
+    let touchDy = 0;
+    let touchActive = false;
+
+    swipeArea.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchDx = 0;
+      touchDy = 0;
+      touchActive = true;
+      swipeArea.style.transition = 'none';
+    }, { passive: true });
+
+    swipeArea.addEventListener('touchmove', (e) => {
+      if (!touchActive || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      touchDx = t.clientX - touchStartX;
+      touchDy = t.clientY - touchStartY;
+
+      if (Math.abs(touchDx) > Math.abs(touchDy) * 1.25 && Math.abs(touchDx) > 12) {
+        const clamped = Math.max(-90, Math.min(90, touchDx));
+        swipeArea.style.transform = `translateX(${clamped * 0.28}px)`;
+      }
+    }, { passive: true });
+
+    const finishTouch = () => {
+      if (!touchActive) return;
+      touchActive = false;
+      swipeArea.style.transition = 'transform 0.2s var(--ease-expo)';
+      swipeArea.style.transform = '';
+
+      if (Math.abs(touchDx) >= 48 && Math.abs(touchDx) > Math.abs(touchDy) * 1.2) {
+        shiftSchedule(container, touchDx < 0 ? 1 : -1);
+      }
+    };
+
+    swipeArea.addEventListener('touchend', finishTouch, { passive: true });
+    swipeArea.addEventListener('touchcancel', finishTouch, { passive: true });
+
+    // 2. Mac trackpad two-finger horizontal swipe
+    let wheelAccumX = 0;
+    let lastWheelAt = 0;
+    let wheelLockUntil = 0;
+
+    swipeArea.addEventListener('wheel', (e) => {
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (absX <= absY * 1.3 || absX < 3) return;
+
+      e.preventDefault();
+      const now = Date.now();
+      if (now < wheelLockUntil) return;
+
+      if (now - lastWheelAt > 180) {
+        wheelAccumX = 0;
+      }
+      lastWheelAt = now;
+      wheelAccumX += e.deltaX;
+
+      if (Math.abs(wheelAccumX) >= 44) {
+        const dir = wheelAccumX > 0 ? 1 : -1;
+        wheelAccumX = 0;
+        wheelLockUntil = now + 480;
+        shiftSchedule(container, dir);
+      }
+    }, { passive: false });
+  }
+
   function bindEvents(container) {
     container.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -294,15 +390,11 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
     });
 
     container.querySelector('#sched-prev')?.addEventListener('click', () => {
-      playClick();
-      state.selectedDate = addDays(state.selectedDate, state.viewMode === 'day' ? -1 : -7);
-      render(container);
+      shiftSchedule(container, -1);
     });
 
     container.querySelector('#sched-next')?.addEventListener('click', () => {
-      playClick();
-      state.selectedDate = addDays(state.selectedDate, state.viewMode === 'day' ? 1 : 7);
-      render(container);
+      shiftSchedule(container, 1);
     });
 
     container.querySelector('#sched-today')?.addEventListener('click', () => {
@@ -310,6 +402,8 @@ export function createScheduleModule({ openModal, closeModal, showToast }) {
       state.selectedDate = toISODate();
       render(container);
     });
+
+    bindSwipeNavigation(container);
 
     container.querySelector('#btn-add-event')?.addEventListener('click', () => {
       playClick();
