@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="dark" data-accent="pink">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060407" id="meta-theme-color" />
-  <meta name="description" content="LifeOS — личное оффлайн PWA-приложение: расписание, трекер питания и БЖУ, задачи, таймер тренировок и фокус-режим." />
+  <meta name="description" content="LifeOS — личное оффлайн PWA-приложение: расписание со свайпами, задачи, интервальный и фокус-таймер, словарь EN-RU." />
+  <script>
+    (function () {
+      try {
+        var accent = localStorage.getItem('lifeos-accent-theme');
+        if (accent === 'pink' || accent === 'blue' || accent === 'green' || accent === 'red') {
+          document.documentElement.setAttribute('data-accent', accent);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- iOS Safari PWA meta tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,11 +24,11 @@
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="stylesheet" href="./css/styles.css?v=6" />
+  <link rel="stylesheet" href="./css/styles.css?v=7" />
   <title>LifeOS — Личный планировщик</title>
 </head>
 <body>
-  <!-- Ambient Midnight Navy Kinetic Background -->
+  <!-- Ambient Kinetic Background -->
   <div class="ambient-canvas" aria-hidden="true">
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
@@ -63,17 +73,6 @@
           <span class="nav-index">01</span>
         </button>
 
-        <button class="nav-item" data-tab="nutrition" type="button">
-          <span class="nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path>
-              <path d="M10 2c1 .5 2 2 2 5"></path>
-            </svg>
-          </span>
-          <span class="nav-label">Питание и БЖУ</span>
-          <span class="nav-index">02</span>
-        </button>
-
         <button class="nav-item" data-tab="todo" type="button">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -82,7 +81,7 @@
             </svg>
           </span>
           <span class="nav-label">Задачи и цели</span>
-          <span class="nav-index">03</span>
+          <span class="nav-index">02</span>
         </button>
 
         <button class="nav-item" data-tab="timer" type="button">
@@ -96,6 +95,18 @@
           </span>
           <span class="nav-label">Таймер</span>
           <span class="timer-sidebar-pill" id="sidebar-timer-pill" hidden></span>
+          <span class="nav-index">03</span>
+        </button>
+
+        <button class="nav-item" data-tab="dictionary" type="button">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              <path d="M8 7h8"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </span>
+          <span class="nav-label">Словарь</span>
           <span class="nav-index">04</span>
         </button>
 
@@ -138,9 +149,9 @@
       <!-- Views -->
       <div class="views-wrapper">
         <section id="view-schedule" class="view active" aria-label="Расписание"></section>
-        <section id="view-nutrition" class="view" aria-label="Трекер рациона и калорий"></section>
         <section id="view-todo" class="view" aria-label="Задачи и достижения"></section>
         <section id="view-timer" class="view" aria-label="Таймер и фокус"></section>
+        <section id="view-dictionary" class="view" aria-label="Словарь и перевод"></section>
         <section id="view-settings" class="view" aria-label="Настройки"></section>
       </div>
     </main>
@@ -155,14 +166,6 @@
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
         <span>План</span>
-      </button>
-
-      <button class="bottom-nav-item" data-tab="nutrition" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"></path>
-          <path d="M10 2c1 .5 2 2 2 5"></path>
-        </svg>
-        <span>Рацион</span>
       </button>
 
       <button class="bottom-nav-item" data-tab="todo" type="button">
@@ -181,6 +184,15 @@
           <path d="M12 2v3"></path>
         </svg>
         <span>Таймер</span>
+      </button>
+
+      <button class="bottom-nav-item" data-tab="dictionary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          <path d="M8 7h8"></path>
+          <path d="M8 11h6"></path>
+        </svg>
+        <span>Словарь</span>
       </button>
 
       <button class="bottom-nav-item" data-tab="settings" type="button">
@@ -221,6 +233,6 @@
   <!-- Toast Notifications -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="./js/app.js?v=6"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
 </body>
 </html>
