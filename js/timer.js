@@ -98,7 +98,7 @@ const PHASE_META = {
   study_long_break: { label: 'Большой перерыв', color: '#38bdf8', badgeCls: 'phase-transition' }
 };
 
-const RING_RADIUS = 104;
+const RING_RADIUS = 76;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const BASE_DOC_TITLE = 'LifeOS — Личный планировщик';
 
@@ -747,14 +747,15 @@ export function createTimerModule({ showToast }) {
           </div>
 
           <div class="timer-ring-wrap">
-            <svg class="timer-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
-              <circle class="timer-ring-bg" cx="120" cy="120" r="${RING_RADIUS}"></circle>
+            <svg class="timer-ring-svg" width="176" height="176" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+              <circle class="timer-ring-bg" cx="90" cy="90" r="${RING_RADIUS}" fill="none"></circle>
               <circle
                 class="timer-ring-progress"
                 id="timer-ring-progress"
-                cx="120"
-                cy="120"
+                cx="90"
+                cy="90"
                 r="${RING_RADIUS}"
+                fill="none"
                 stroke="${state.finished ? '#34d399' : meta.color}"
                 stroke-dasharray="${RING_CIRCUMFERENCE}"
                 stroke-dashoffset="${initialOffset}"
